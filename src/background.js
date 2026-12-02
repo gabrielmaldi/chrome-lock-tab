@@ -7,6 +7,7 @@ const LOCK_MANUAL = "manual";
 const LOCK_AUTO = "auto";
 
 const colorSchemeKey = "colorScheme";
+const hintShownKey = "firstLockHintShown";
 
 chrome.runtime.onInstalled.addListener(() => {
   // Previous versions stored the tabs' state here and never cleaned it up.
@@ -137,8 +138,43 @@ async function setLock(tab, lock, options) {
 
   try {
     await chrome.action.setIcon({ tabId: tab.id, path: getIconPath(isLocked, colorScheme) });
+
+    // Locked tabs are kept out of Memory Saver, since a discarded tab loses the interaction which arms the lock.
+    if (tab.autoDiscardable !== !isLocked) {
+      await chrome.tabs.update(tab.id, { autoDiscardable: !isLocked });
+    }
   } catch (error) {
     // The tab was closed in the meantime.
     await chrome.storage.session.remove(key);
+    return;
+  }
+
+  if (isLocked) {
+    await showFirstLockHint(tab);
+  }
+}
+
+// Chrome only asks for confirmation before closing a tab which the user has interacted with, so the first time
+// a tab gets locked we explain this in a popup hanging from the extension's icon.
+async function showFirstLockHint(tab) {
+  // `chrome.action.openPopup` is only generally available since Chrome 127.
+  if (!tab.active || !chrome.action.openPopup) {
+    return;
+  }
+
+  let { [hintShownKey]: hintShown } = await chrome.storage.sync.get(hintShownKey);
+  if (hintShown) {
+    return;
+  }
+
+  try {
+    // The popup is only set while opening it, otherwise clicking the icon would open it instead of toggling the lock.
+    await chrome.action.setPopup({ tabId: tab.id, popup: "/src/hint.html" });
+    await chrome.action.openPopup({ windowId: tab.windowId });
+    await chrome.storage.sync.set({ [hintShownKey]: true });
+  } catch (error) {
+    // The popup could not be opened (e.g. the window is not focused), so we will try again the next time.
+  } finally {
+    await chrome.action.setPopup({ tabId: tab.id, popup: "" }).catch(() => {});
   }
 }

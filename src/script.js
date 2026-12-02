@@ -33,6 +33,13 @@
     init();
   }
 
+  // Apply option changes right away instead of on the next page load.
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "sync" && changes.options && !document.prerendering) {
+      init();
+    }
+  });
+
   // Pages restored from the back/forward cache keep their previous state, which might be stale by now.
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) {
@@ -87,11 +94,7 @@
   }
 
   function setTitle(showTabIcon) {
-    if (isLocked) {
-      if (!showTabIcon) {
-        return;
-      }
-
+    if (isLocked && showTabIcon) {
       prependTitlePrefix();
 
       // We observe <head> instead of <title> because some pages replace the <title> element (or add it later).
@@ -105,15 +108,16 @@
         });
       }
     } else {
+      // Disconnect first so that the observer does not put the prefix back.
+      if (titleObserver) {
+        titleObserver.disconnect();
+        titleObserver = null;
+      }
+
       if (document.title.includes(titlePrefix)) {
         document.title = document.title.replace(titlePrefix, "");
       } else if (document.title.trim() === titlePrefix.trim()) {
         document.title = "";
-      }
-
-      if (titleObserver) {
-        titleObserver.disconnect();
-        titleObserver = null;
       }
     }
   }

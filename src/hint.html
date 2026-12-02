@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+
+    <title>Lock Tab</title>
+
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        --muted: #5f6368;
+        --accent: #0d6efd;
+        --accent-text: #fff;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --muted: #bdc1c6;
+          --accent: #6ea8fe;
+          --accent-text: #000;
+        }
+      }
+
+      body {
+        width: 280px;
+        margin: 0;
+        padding: 16px;
+        font: 13px/1.5 system-ui, sans-serif;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      p {
+        margin: 0 0 12px;
+        color: var(--muted);
+      }
+
+      button {
+        display: block;
+        margin-left: auto;
+        padding: 5px 14px;
+        border: 0;
+        border-radius: 6px;
+        background: var(--accent);
+        color: var(--accent-text);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button:hover {
+        filter: brightness(0.92);
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>🔒 Tab locked</h1>
+
+    <p>
+      Chrome only asks before closing a tab you have interacted with. If you haven't yet, click anywhere on the page
+      or press a key once so the lock takes effect.
+    </p>
+
+    <button id="close" type="button" autofocus>Got it</button>
+
+    <script src="hint.js"></script>
+  </body>
+</html>

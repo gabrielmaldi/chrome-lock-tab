@@ -5,80 +5,65 @@
 
     <title>Lock Tab Options</title>
 
-    <link href="../lib/bootstrap.min.css" rel="stylesheet" />
+    <link href="options.css" rel="stylesheet" />
   </head>
 
-  <body class="container p-4">
+  <body>
     <h1>Lock Tab Options</h1>
 
     <form>
-      <div class="row my-4">
-        <div class="col">
-          <div class="form-group">
-            <input id="show-tab-icon" type="checkbox" class="form-check-input" />
-            <label for="show-tab-icon" class="form-check-label">Add 🔒 to locked tabs</label>
-          </div>
-        </div>
+      <div class="field check">
+        <input id="show-tab-icon" type="checkbox" />
+        <label for="show-tab-icon">Add 🔒 to locked tabs</label>
       </div>
 
-      <div class="row my-4">
-        <div class="col">
-          <div class="form-group">
-            <input id="auto-lock-pinned-tabs" type="checkbox" class="form-check-input" />
-            <label for="auto-lock-pinned-tabs" class="form-check-label">Auto-lock pinned tabs</label>
-          </div>
-        </div>
+      <div class="field check">
+        <input id="auto-lock-pinned-tabs" type="checkbox" />
+        <label for="auto-lock-pinned-tabs">Auto-lock pinned tabs</label>
       </div>
 
-      <div class="row">
-        <div class="col">
-          <div class="form-group">
-            <label for="rules-enable" class="form-label">Auto-lock tabs with these URLs:</label>
+      <div class="field">
+        <label for="rules-enable">Auto-lock tabs with these URLs:</label>
+        <p class="hint">One regular expression per line, matched anywhere in the URL. Lines starting with # are ignored.</p>
 
-            <textarea
-              id="rules-enable"
-              class="form-control"
-              rows="8"
-              placeholder="# Write one rule per line:
-
-# Auto-lock Google Meet
+        <textarea
+          id="rules-enable"
+          rows="8"
+          spellcheck="false"
+          placeholder="# Auto-lock Google Meet
 meet.google.com
 
-# Auto-lock Microsoft Teams calls by this organizer using a regular expression
-teams.microsoft.com/l/meetup-join*\?*organizerId=12345678
-              "
-            ></textarea>
-          </div>
-        </div>
+# Auto-lock Microsoft Teams calls by this organizer
+teams.microsoft.com/l/meetup-join.*\?.*organizerId=12345678"
+        ></textarea>
 
-        <div class="col">
-          <div class="form-group">
-            <label for="rules-disable" class="form-label">Do not auto-lock tabs with these URLs:</label>
+        <ul id="rules-enable-errors" class="errors"></ul>
+      </div>
 
-            <textarea
-              id="rules-disable"
-              class="form-control"
-              rows="8"
-              placeholder="# Write one rule per line:
+      <div class="field">
+        <label for="rules-disable">Do not auto-lock tabs with these URLs:</label>
 
-# Do not auto-lock Google Search
+        <textarea
+          id="rules-disable"
+          rows="8"
+          spellcheck="false"
+          placeholder="# Do not auto-lock Google Search
 google.com/search
 
 # Do not auto-lock this specific Google Meet
-meet.google.com/abc-defg-hij
-              "
-            ></textarea>
-          </div>
-        </div>
+meet.google.com/abc-defg-hij"
+        ></textarea>
+
+        <ul id="rules-disable-errors" class="errors"></ul>
       </div>
 
-      <button id="save" type="button" class="btn btn-primary mt-4">Save</button>
-
-      <div id="save-success" style="display: none">
-        <div class="alert alert-success d-inline-block mt-4" role="alert">Options saved.</div>
+      <div class="actions">
+        <button id="save" type="button">Save</button>
+        <span id="status" role="status"></span>
       </div>
     </form>
 
+    <script src="rules.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

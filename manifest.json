@@ -7,12 +7,15 @@
   "homepage_url": "https://github.com/gabrielmaldi/chrome-lock-tab",
 
   "manifest_version": 3,
+  "minimum_chrome_version": "102",
   "permissions": [
-    "activeTab",
     "storage"
   ],
   "icons": {
-    "128": "images/unlocked-light.png"
+    "16": "images/unlocked-light-16.png",
+    "32": "images/unlocked-light-32.png",
+    "48": "images/unlocked-light-48.png",
+    "128": "images/unlocked-light-128.png"
   },
   "background": {
     "service_worker": "src/background.js"
@@ -22,6 +25,14 @@
     "js": ["src/script.js"],
     "run_at": "document_start"
   }],
-  "action": {},
-  "options_page": "src/options.html"
+  "action": {
+    "default_icon": {
+      "16": "images/unlocked-light-16.png",
+      "32": "images/unlocked-light-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": false
+  }
 }

@@ -1,8 +1,7 @@
 (function () {
-  function updateTheme() {
-    let colorMode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    document.querySelector("html").setAttribute("data-bs-theme", colorMode);
-  }
+  const rulesFields = ["rules-enable", "rules-disable"];
+
+  let statusTimeout = null;
 
   function restoreOptions() {
     chrome.storage.sync.get("options", ({ options = {} }) => {
@@ -14,6 +13,11 @@
   }
 
   function saveOptions() {
+    if (!validateRules()) {
+      showStatus("Fix the invalid rules before saving.", false);
+      return;
+    }
+
     let showTabIcon = !!document.getElementById("show-tab-icon").checked;
     let autoLockPinnedTabs = !!document.getElementById("auto-lock-pinned-tabs").checked;
     let rulesEnable = document.getElementById("rules-enable").value;
@@ -25,16 +29,49 @@
       rulesEnable,
       rulesDisable
     }}, () => {
-      let saveSuccessElement = document.getElementById("save-success");
-      saveSuccessElement.style.display = "";
-      setTimeout(() => {
-        saveSuccessElement.style.display = "none";
-      }, 3000);
+      if (chrome.runtime.lastError) {
+        showStatus(`Options could not be saved: ${chrome.runtime.lastError.message}`, false);
+      } else {
+        showStatus("Options saved.", true);
+      }
     });
   }
 
-  updateTheme();
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", updateTheme);
+  function validateRules() {
+    let isValid = true;
+
+    for (let id of rulesFields) {
+      let fieldElement = document.getElementById(id);
+      let errorsElement = document.getElementById(`${id}-errors`);
+      let { errors } = parseRules(fieldElement.value);
+
+      fieldElement.classList.toggle("invalid", errors.length > 0);
+      errorsElement.replaceChildren(
+        ...errors.map((error) => {
+          let errorElement = document.createElement("li");
+          errorElement.textContent = `Line ${error.line}: ${error.message}`;
+          return errorElement;
+        })
+      );
+
+      isValid = isValid && errors.length === 0;
+    }
+
+    return isValid;
+  }
+
+  function showStatus(text, isSuccess) {
+    let statusElement = document.getElementById("status");
+    statusElement.textContent = text;
+    statusElement.className = isSuccess ? "success" : "error";
+
+    clearTimeout(statusTimeout);
+    if (isSuccess) {
+      statusTimeout = setTimeout(() => {
+        statusElement.textContent = "";
+      }, 3000);
+    }
+  }
 
   document.addEventListener("DOMContentLoaded", restoreOptions);
   document.getElementById("save").addEventListener("click", saveOptions);
